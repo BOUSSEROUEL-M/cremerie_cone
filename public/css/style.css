@@ -1134,6 +1134,15 @@ a.button-blue {
 	margin: 0;
 }
 
+.cart-actions {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	width: 100%;
+}
+
 .cart-subtotal {
 	text-align: right;
 	font-family: var(--font-body);

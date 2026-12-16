@@ -4,6 +4,10 @@
 
 <h1>Mon panier</h1>
 
+{% if message %}
+  <p role="status">{{message}}</p>
+{% endif %}
+
 <div class="shops-page shops-page__content">
 
   {% if groups %}
@@ -96,9 +100,19 @@
           {{total|number_format(2, '.', ' ')}} $
       </h2>
 
-      <a class="button-cancel" href="{{base}}/">
+      <div class="cart-actions">
+
+        <a class="button-blue" href="{{base}}/">
           Continuer mes achats
-      </a>
+        </a>
+
+        <form method="post" action="{{base}}/cart/confirm">
+          <button class="button-red" type="submit">
+            Confirmer ma commande
+          </button>
+        </form>
+
+      </div>
 
     </div>
 
