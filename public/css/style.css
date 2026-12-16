@@ -1225,6 +1225,51 @@ live-search {
 	opacity: 1;
 }
 
+/* Détails de la commande */
+
+.order-items {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 24px;
+	background-color: rgba(255, 255, 255, 0.2);
+}
+
+.order-items th,
+.order-items td {
+	padding: 12px 8px;
+	text-align: right;
+}
+
+.order-items thead {
+	background-color: var(--text);
+	color: var(--bg);
+	font-family: var(--font-heading);
+}
+
+.order-items th:first-child,
+.order-items td:first-child {
+	text-align: left;
+}
+
+.order-items th:nth-child(2),
+.order-items td:nth-child(2) {
+	text-align: center;
+}
+
+.order-items tbody td {
+	border-bottom: 1px solid var(--text);
+}
+
+.order-items tfoot {
+	font-family: var(--font-heading);
+	font-weight: 700;
+}
+
+.order-items tfoot td {
+	font-size: 20px;
+	color: var(--button-bg);
+}
+
 /* Tablet and mobile */
 @media (max-width: 768px) {
 	.filters {

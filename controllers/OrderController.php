@@ -27,4 +27,44 @@ class OrderController{
         'orders' => $orders
     ]);
   }
+
+  /**
+   * Affiche les détails d'une commande appartenant
+   * à l'utilisateur connecté.
+   */
+  public function show($data){
+
+    Auth::session();
+
+    if(!isset($data['id']) || !is_numeric($data['id'])){
+        return View::redirect('account/orders');
+    }
+
+    $order = new Order;
+    $orderInfo = $order->selectId($data['id']);
+
+    if(!$orderInfo || $orderInfo['user_id'] != $_SESSION['user_id']){
+        return View::redirect('account/orders');
+    }
+
+    $items = $order->selectItems($data['id']);
+
+    if(!$items){
+        return View::redirect('account/orders');
+    }
+
+    $total = 0;
+
+    foreach($items as $item){
+        $total += $item['subtotal'];
+    }
+
+    return View::render('order/show', [
+        'order' => $orderInfo,
+        'items' => $items,
+        'shop_name' => $items[0]['shop_name'],
+        'total' => $total
+    ]);
+  }
+
 }
