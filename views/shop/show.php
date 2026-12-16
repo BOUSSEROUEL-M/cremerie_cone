@@ -1,5 +1,6 @@
 {{ include('layouts/header.php', {'title': shop.name}) }}
 
+<script src="{{asset}}/js/cart-add.js" defer></script>
 <script src="{{asset}}/js/delete-produit.js" defer></script>
 <script type="module" src="{{asset}}/js/favorite.js"></script>
 
@@ -159,7 +160,9 @@
               session.user_privilege == 'proprietaire') and
               session.user_id != shop.owner_id %}
 
-              <form method="post" action="{{base}}/cart/add">
+              <form class="cart-add-form"
+                    method="post"
+                    action="{{base}}/cart/add">
 
                   <input type="hidden"
                         name="product_id"
@@ -246,5 +249,7 @@
   </div>
 
 </dialog>
+
+<p id="cart-message" class="cart-message" role="status"></p>
 
 {{ include('layouts/footer.php') }}

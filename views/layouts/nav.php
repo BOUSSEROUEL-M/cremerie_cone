@@ -40,6 +40,17 @@
                             </a>
                         </li>
 
+                        {% if session.user_privilege == 'client' or
+                            session.user_privilege == 'proprietaire' %}
+
+                            <li>
+                                <a class="nav__link" href="{{base}}/account/orders">
+                                    Mes commandes
+                                </a>
+                            </li>
+
+                        {% endif %}
+
 
                         {% if session.user_privilege == 'proprietaire' or session.user_privilege == 'admin' %}
                         <li>
