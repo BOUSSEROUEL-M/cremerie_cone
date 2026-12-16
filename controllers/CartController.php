@@ -65,6 +65,20 @@ class CartController{
       $_SESSION['cart'][$userId][$id]++;
     }
 
+    // Réponse JSON pour l'ajout asynchrone
+
+    if(isset($data['ajax']) && $data['ajax'] === '1'){
+
+      header('Content-Type: application/json');
+
+      echo json_encode([
+          'success' => true,
+          'cartCount' => array_sum($_SESSION['cart'][$userId])
+      ]);
+
+      return;
+    }
+
     return View::redirect('cart');
   }
 
