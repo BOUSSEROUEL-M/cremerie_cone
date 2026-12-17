@@ -5,6 +5,7 @@ use App\Providers\View;
 use App\Models\Shop;
 use App\Models\Province;
 use App\Models\City;
+use App\Models\Favorite;
 
 class HomeController{
 
@@ -21,15 +22,18 @@ class HomeController{
         $city = new City;
         $cities = $city->select('name');
 
+        $favoriteIds = $this->favoriteIds();
+
         return View::render('home', [
-            'shops'     => $shops,
-            'provinces' => $provinces,
-            'cities'    => $cities,
-            'filters'   => $filters
+            'shops'       => $shops,
+            'provinces'   => $provinces,
+            'cities'      => $cities,
+            'filters'     => $filters,
+            'favoriteIds' => $favoriteIds
         ]);
     }
 
-    // GET /api/shops?search=...  →  { "shops": [...] }
+    // GET /api/shops?search=...  →  { "shops": [...], "can_favorite": true }
     public function search($data = []){
         header('Content-Type: application/json');
 
@@ -38,7 +42,17 @@ class HomeController{
         $shop = new Shop;
         $shops = $shop->search($filters);
 
-                echo json_encode(['shops' => $shops], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $favoriteIds = $this->favoriteIds();
+
+        foreach($shops as &$currentShop){
+            $currentShop['is_favorite'] = in_array((int)$currentShop['id'], $favoriteIds);
+        }
+        unset($currentShop);
+
+        echo json_encode([
+            'shops'        => $shops,
+            'can_favorite' => $this->currentUserId() !== null
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     // Garde seulement les critères attendus, avec leur valeur par défaut
@@ -57,5 +71,29 @@ class HomeController{
         }
 
         return $filters;
+    }
+
+    // Identifiant de l'utilisateur connecté, ou null pour un visiteur
+    private function currentUserId(){
+        $fingerPrint = md5($_SERVER['HTTP_USER_AGENT'] . $_SERVER['REMOTE_ADDR']);
+
+        if(isset($_SESSION['user_id'], $_SESSION['fingerPrint'])
+            && $_SESSION['fingerPrint'] == $fingerPrint){
+            return (int)$_SESSION['user_id'];
+        }
+
+        return null;
+    }
+
+    // Identifiants des crèmeries favorites de l'utilisateur connecté
+    private function favoriteIds():array{
+        $userId = $this->currentUserId();
+
+        if($userId === null){
+            return [];
+        }
+
+        $favorite = new Favorite;
+        return $favorite->selectShopIdsByUser($userId);
     }
 }
