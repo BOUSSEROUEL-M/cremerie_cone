@@ -1,6 +1,8 @@
 {{ include('layouts/header.php', {'title': 'Accueil'}) }}
 
-<live-search class="main-grid">
+<script type="module" src="{{asset}}/js/live-search.js"></script>
+
+<live-search class="main-grid" data-base="{{base}}" data-asset="{{asset}}">
 
   <h1 class="page-title">Trouver une crèmerie</h1>
 
