@@ -1,3 +1,16 @@
+function main() {
+    const inputs = document.querySelectorAll('input[type="password"]');
+
+    inputs.forEach(input => {
+        const button = creerButton();
+
+        insererButton(input, button);
+
+        button.addEventListener("click", () => {
+            basculerVisibilite(input, button);
+        });
+    });
+}
 
 /**
  * Crée un bouton pour afficher le mot de passe.
@@ -5,20 +18,26 @@
  */
 function creerButton() {
   const button = document.createElement("button");
+
   button.type = "button";
-  button.id = "afficher-masquer";
+  button.className = "button-cancel password-toggle";
   button.textContent = "Afficher";
 
   return button;
 }
 
 /**
- * Insère le bouton après le champ mot de passe.
+ * Regroupe le champ mot de passe et son bouton.
  * @param {HTMLInputElement} input
  * @param {HTMLButtonElement} button
  */
 function insererButton(input, button) {
-  input.insertAdjacentElement("afterend", button);
+  const wrapper = document.createElement("div");
+
+  wrapper.className = "password-field";
+
+  input.before(wrapper);
+  wrapper.append(input, button);
 }
 
 /**
@@ -57,34 +76,17 @@ async function validerMotdePasse(input) {
 }
 
 /**
- * Point d'entrée principal.
+ * Affiche ou masque le mot de passe.
+ * @param {HTMLInputElement} input
+ * @param {HTMLButtonElement} button
  */
-function main() {
-  try {
-    const input = document.querySelector("#password");
-
-    if (!input) {
-      throw new Error("Champ mot de passe introuvable.");
-    }
-
-    const button = creerButton();
-
-    insererButton(input, button);
-
-    button.addEventListener("click", () => {
-      if (input.type === "password") {
-        input.type = "text";
-        button.textContent = "Masquer";
-      } else {
-        input.type = "password";
-        button.textContent = "Afficher";
-      }
-    });
-
-  validerMotDePasse(input);   
-
-  } catch (erreur) {
-    console.error(erreur.message);
+function basculerVisibilite(input, button) {
+  if (input.type === "password") {
+    input.type = "text";
+    button.textContent = "Masquer";
+  } else {
+    input.type = "password";
+    button.textContent = "Afficher";
   }
 }
 

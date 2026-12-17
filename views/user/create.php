@@ -1,8 +1,10 @@
 {{ include('layouts/header.php', {'title': 'Créer un compte'}) }}
 
+<script src="{{asset}}/js/password.js" defer></script>
+
 <h1>Créer un compte</h1>
 
-<form class="shop-form" method="post" action="{{base}}/register">
+<form class="shop-form shops-page__content" method="post" action="{{base}}/register">
 
     {% if errors is defined %}
         <div class="shop-form__error shop-form__error--summary">

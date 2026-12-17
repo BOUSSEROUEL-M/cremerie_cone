@@ -530,6 +530,26 @@ footer {
 	width: 90%;
 }
 
+.password-field {
+	position: relative;
+}
+
+.password-field input {
+	padding-right: 100px;
+}
+
+.password-toggle {
+	position: absolute;
+	right: 8px;
+	top: 50%;
+	transform: translateY(-50%);
+	background-color: var(--bg);
+}
+
+.shop-form--login {
+	max-width: 460px;
+}
+
 .shop-form__field {
 	display: flex;
 	flex-direction: column;
@@ -590,6 +610,15 @@ footer {
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 16px;
+}
+
+.shop-form--login a {
+	color: var(--text);
+	font-weight: 700;
+}
+
+.shop-form--login a:hover {
+	color: var(--button-bg);
 }
 
 /* Modification de crèmerie */
@@ -1269,6 +1298,8 @@ live-search {
 	font-size: 20px;
 	color: var(--button-bg);
 }
+
+/* ----------------------- */
 
 /* Tablet and mobile */
 @media (max-width: 768px) {

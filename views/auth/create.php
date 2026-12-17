@@ -1,8 +1,12 @@
 {{ include('layouts/header.php', {'title': 'Se connecter'}) }}
 
+<script src="{{asset}}/js/password.js" defer></script>
+
 <h1>Se connecter</h1>
 
-<form class="shop-form" method="post" action="{{base}}/login">
+<form class="shop-form shop-form--login shops-page__content"
+      method="post"
+      action="{{base}}/login">
 
   {% if errors is defined %}
     <div class="shop-form__error shop-form__error--summary">
@@ -37,14 +41,14 @@
             required>
   </div>
 
-  <button class="button-red" type="submit">
-    Se connecter
-  </button>
-
   <p>
     Vous n'avez pas de compte ?
     <a href="{{base}}/register">Créer un compte</a>
   </p>
+
+  <button class="button-red" type="submit">
+    Se connecter
+  </button>
 
 </form>
 
