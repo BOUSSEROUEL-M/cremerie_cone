@@ -43,6 +43,7 @@ Route::post('/favorites/delete', 'FavoriteController@delete');
 Route::get('/shops/favorites', 'FavoriteController@index');
 
 Route::post('/api/cities', 'CityController@index');
+Route::get('/api/shops', 'HomeController@search');
 
 Route::get('/cart', 'CartController@index');
 Route::post('/cart/add', 'CartController@add');

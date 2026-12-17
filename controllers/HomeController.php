@@ -8,28 +8,13 @@ use App\Models\City;
 
 class HomeController{
 
+    // GET /  →  page d'accueil avec la liste des crèmeries
     public function index($data = []){
+        $filters = $this->readFilters($data);
 
-        // Critères par défaut
-        $filters = [
-            'search'      => '',
-            'province_id' => '',
-            'city_id'     => '',
-            'sort'        => 'name'
-        ];
-
-        // On garde seulement les critères attendus, s'ils viennent de l'URL
-        foreach($filters as $key => $default){
-            if(isset($data[$key]) && is_string($data[$key])){
-                $filters[$key] = trim($data[$key]);
-            }
-        }
-
-        // Les résultats de la recherche
         $shop = new Shop;
         $shops = $shop->search($filters);
 
-        // Pour remplir les listes déroulantes
         $province = new Province;
         $provinces = $province->select('name');
 
@@ -42,5 +27,35 @@ class HomeController{
             'cities'    => $cities,
             'filters'   => $filters
         ]);
+    }
+
+    // GET /api/shops?search=...  →  { "shops": [...] }
+    public function search($data = []){
+        header('Content-Type: application/json');
+
+        $filters = $this->readFilters($data);
+
+        $shop = new Shop;
+        $shops = $shop->search($filters);
+
+                echo json_encode(['shops' => $shops], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    // Garde seulement les critères attendus, avec leur valeur par défaut
+    private function readFilters(array $data):array{
+        $filters = [
+            'search'      => '',
+            'province_id' => '',
+            'city_id'     => '',
+            'sort'        => 'name'
+        ];
+
+        foreach($filters as $key => $default){
+            if(isset($data[$key]) && is_string($data[$key])){
+                $filters[$key] = trim($data[$key]);
+            }
+        }
+
+        return $filters;
     }
 }
