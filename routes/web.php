@@ -11,6 +11,8 @@ Route::get('/login', 'AuthController@create');
 Route::post('/login', 'AuthController@store');
 Route::post('/logout', 'AuthController@delete');
 
+Route::post('/api/account/password/validate', 'UserController@validatePassword');
+
 Route::get('/account', 'UserController@show');
 Route::get('/account/orders', 'OrderController@index');
 Route::get('/account/orders/show', 'OrderController@show');

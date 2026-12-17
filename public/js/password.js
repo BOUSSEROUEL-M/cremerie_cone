@@ -1,15 +1,25 @@
 function main() {
-    const inputs = document.querySelectorAll('input[type="password"]');
+  const inputs = document.querySelectorAll('input[type="password"]');
 
-    inputs.forEach(input => {
-        const button = creerButton();
+  inputs.forEach(input => {
+    const button = creerButton();
 
-        insererButton(input, button);
+    insererButton(input, button);
 
-        button.addEventListener("click", () => {
-            basculerVisibilite(input, button);
-        });
+    button.addEventListener("click", () => {
+        basculerVisibilite(input, button);
     });
+  });
+
+  const input = document.querySelector("[data-validation-url]");
+
+  if (input) {
+    const feedback = creerFeedback(input);
+
+    input.addEventListener("input", () => {
+        validerMotdePasse(input, feedback);
+    });
+  }
 }
 
 /**
@@ -41,38 +51,91 @@ function insererButton(input, button) {
 }
 
 /**
- * Valide le mot de passe en temps réel via l'API.
- * @param {HTMLInputElement} input - Le champ mot de passe.
- * @returns {void}
+ * Crée la zone de rétroaction du mot de passe.
+ * @param {HTMLInputElement} input
+ * @returns {HTMLElement}
  */
+function creerFeedback(input) {
+  const feedback = document.createElement("div");
 
-async function validerMotdePasse(input) {
-  const feedback = document.createElement("p");
-  feedback.id = "password-feedback";
-  input.insertAdjacentElement("afterend", feedback);
+  feedback.className = "password-feedback";
+  feedback.setAttribute("aria-live", "polite");
 
-  input.addEventListener("input", async () => {
-    if (input.value === "") {
-      feedback.textContent = "";
-      return;
+  input.parentElement.after(feedback);
+
+  return feedback;
+}
+
+/**
+ * Affiche les critères de validation du mot de passe.
+ * @param {HTMLElement} feedback
+ * @param {Object} resultat
+ */
+function afficherCriteres(feedback, resultat) {
+  feedback.replaceChildren();
+
+  const criteres = [
+    {
+        valide: resultat.length,
+        texte: "Entre 8 et 20 caractères"
+    },
+    {
+        valide: resultat.uppercase,
+        texte: "Au moins une majuscule"
+    },
+    {
+        valide: resultat.number,
+        texte: "Au moins un chiffre"
+    }
+  ];
+
+  criteres.forEach(critere => {
+    const ligne = document.createElement("p");
+
+    ligne.textContent = (critere.valide ? "✓ " : "○ ") + critere.texte;
+
+    if (critere.valide) {
+      ligne.className = "password-valid";
     }
 
-    try {
-      const url = new URL("/api/validate-password", window.location.origin);
-
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain" },
-        body: input.value,
-      });
-
-      const text = await response.text();
-      feedback.textContent = response.ok ? "Mot de passe valide" : text;
-      feedback.style.color = response.ok ? "green" : "red";
-    } catch (error) {
-      console.error("Erreur mauvais mot de passe ", error);
-    }
+    feedback.append(ligne);
   });
+}
+
+/**
+ * Vérifie le mot de passe auprès de l'API.
+ * @param {HTMLInputElement} input
+ * @param {HTMLElement} feedback
+ */
+async function validerMotdePasse(input, feedback) {
+  const password = input.value;
+
+  if (password === "") {
+      feedback.replaceChildren();
+      return;
+  }
+
+  try {
+    const response = await fetch(input.dataset.validationUrl, {
+        method: "POST",
+        body: new URLSearchParams({ password: password })
+    });
+
+    if (!response.ok) {
+        throw new Error("Impossible de valider le mot de passe.");
+    }
+
+    const resultat = await response.json();
+
+    if (input.value === password) {
+        afficherCriteres(feedback, resultat);
+    }
+
+  } catch (error) {
+    if (input.value === password) {
+        feedback.textContent = error.message;
+    }
+  }
 }
 
 /**

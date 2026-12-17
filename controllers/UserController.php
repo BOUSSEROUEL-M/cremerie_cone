@@ -519,4 +519,32 @@ class UserController {
             ]);
         }
     }
+
+    /*
+     * Vérifie les critères du mot de passe
+     * et retourne les résultats au format JSON.
+     */
+    public function validatePassword(array $data){
+
+        header('Content-Type: application/json');
+
+        $password = $data['password'] ?? '';
+
+        if(!is_string($password)){
+            http_response_code(400);
+
+            echo json_encode([
+                'error' => 'Mot de passe invalide.'
+            ]);
+
+            return;
+        }
+
+        echo json_encode([
+            'length' => strlen($password) >= 8 &&
+                        strlen($password) <= 20,
+            'uppercase' => (bool) preg_match('/[A-Z]/', $password),
+            'number' => (bool) preg_match('/[0-9]/', $password)
+        ]);
+    }
 }

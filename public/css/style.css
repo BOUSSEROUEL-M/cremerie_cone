@@ -546,6 +546,24 @@ footer {
 	background-color: var(--bg);
 }
 
+.password-feedback {
+	font-size: 14px;
+	color: var(--button-bg);
+}
+
+.password-feedback:empty {
+	display: none;
+}
+
+.password-feedback p {
+	margin: 4px 0;
+}
+
+.password-valid {
+	color: var(--text);
+	font-weight: 700;
+}
+
 .shop-form--login {
 	max-width: 460px;
 }

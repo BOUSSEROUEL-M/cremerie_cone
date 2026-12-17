@@ -64,6 +64,7 @@
                    type="password"
                    name="password"
                    id="password"
+                   data-validation-url="{{base}}/api/account/password/validate"
                    autocomplete="new-password"
                    minlength="8"
                    maxlength="20"
