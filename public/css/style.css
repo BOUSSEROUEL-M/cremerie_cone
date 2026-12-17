@@ -687,6 +687,22 @@ footer {
 	min-width: 0;
 }
 
+.shop-form__image[hidden] {
+	display: none;
+}
+
+.shop-form__image .button-cancel {
+	align-self: flex-end;
+}
+
+.shop-form__preview {
+	max-width: 100%;
+	max-height: 180px;
+	object-fit: contain;
+	align-self: flex-start;
+	border-radius: 8px;
+}
+
 .shop-photos li:nth-child(3),
 .shop-photos li:only-child {
 	grid-column: 1 / 3;
