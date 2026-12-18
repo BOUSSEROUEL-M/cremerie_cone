@@ -19,6 +19,20 @@ function main() {
     input.addEventListener("input", () => {
         validerMotdePasse(input, feedback);
     });
+
+    const confirmation = document.querySelector("#password_confirmation");
+
+    if (confirmation) {
+      const feedback = creerFeedback(confirmation);
+
+      input.addEventListener("input", () => {
+        verifierConfirmation(input, confirmation, feedback);
+      });
+
+      confirmation.addEventListener("input", () => {
+        verifierConfirmation(input, confirmation, feedback);
+      });
+    }
   }
 }
 
@@ -151,6 +165,25 @@ function basculerVisibilite(input, button) {
     input.type = "password";
     button.textContent = "Afficher";
   }
+}
+
+/**
+ * Vérifie que les deux mots de passe correspondent.
+ * @param {HTMLInputElement} input
+ * @param {HTMLInputElement} confirmation
+ * @param {HTMLElement} feedback
+ */
+function verifierConfirmation(input, confirmation, feedback) {
+  let message = "";
+
+  if (confirmation.value !== "" &&
+    input.value !== confirmation.value) {
+
+    message = "Les mots de passe ne correspondent pas.";
+  }
+
+  confirmation.setCustomValidity(message);
+  feedback.textContent = message;
 }
 
 main();

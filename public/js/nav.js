@@ -32,9 +32,7 @@ navTop?.insertBefore(button, navTop.querySelector(".nav__separator"));
 }
 
 /**
- * Récupère le thème sauvegardé dans le navigateur
- * et l'applique à la page.
- *
+ * Applique le thème sauvegardé ou le thème du système.
  * @returns {void}
  */
 function loadTheme() {
@@ -42,6 +40,13 @@ function loadTheme() {
 
     if (savedTheme === "dark" || savedTheme === "light") {
         document.documentElement.dataset.theme = savedTheme;
+    } else {
+        const prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches;
+
+        document.documentElement.dataset.theme =
+            prefersDark ? "dark" : "light";
     }
 }
 
