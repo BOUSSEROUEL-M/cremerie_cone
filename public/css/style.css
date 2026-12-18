@@ -1360,3 +1360,7 @@ live-search {
 		gap: 4px;
 	}
 }
+
+.card__favorite {
+	margin: 0 16px;
+}
