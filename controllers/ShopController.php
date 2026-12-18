@@ -10,6 +10,7 @@ use App\Providers\Auth;
 use App\Models\User;
 use App\Models\Product;
 use App\Models\Favorite;
+use App\Models\Review;
 
 class ShopController{
 
@@ -305,7 +306,7 @@ class ShopController{
     ]);
   }
 
-  public function show($data = [], $error = null){
+    public function show($data = [], $error = null){
 
     if(!isset($data['id']) || !is_scalar($data['id'])){
         return View::redirect('');
@@ -337,6 +338,15 @@ class ShopController{
       $isFavorite = $favorite->isFavorite($_SESSION['user_id'], $currentShop['id']);
     }
 
+    // Les avis, la note moyenne, et si l'utilisateur peut donner son avis
+    $review = new Review;
+    $reviews = $review->selectByShop($currentShop['id']);
+    $reviewSummary = $review->summary($currentShop['id']);
+
+    $canReview = isset($_SESSION['user_id'])
+      && $_SESSION['user_id'] != $currentShop['owner_id']
+      && !$review->hasReviewed($_SESSION['user_id'], $currentShop['id']);
+
     return View::render('shop/show', [
       'shop' => $currentShop,
       'city' => $currentCity,
@@ -344,7 +354,10 @@ class ShopController{
       'images' => $images,
       'products' => $products,
       'error' => $error,
-      'isFavorite' => $isFavorite
+      'isFavorite' => $isFavorite,
+      'reviews' => $reviews,
+      'reviewSummary' => $reviewSummary,
+      'canReview' => $canReview
     ]);
   }
 

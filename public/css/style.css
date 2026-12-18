@@ -1424,3 +1424,7 @@ live-search {
 		transition: none;
 	}
 }
+
+#reviews {
+	margin-bottom: 48px;
+}

@@ -3,6 +3,7 @@
 <script src="{{asset}}/js/cart-add.js" defer></script>
 <script src="{{asset}}/js/delete-produit.js" defer></script>
 <script type="module" src="{{asset}}/js/favorite.js"></script>
+<script type="module" src="{{asset}}/js/reviews.js"></script>
 
 <article class="shops-page shops-page__content">
 
@@ -208,6 +209,59 @@
   </section>
 
 </article>
+
+
+<section class="shops-page" id="reviews">
+
+  <h2>Avis des clients</h2>
+
+  {% if reviewSummary.count > 0 %}
+
+    <p class="reviews-average">
+      Note moyenne :
+      <strong>{{reviewSummary.average|number_format(1, ',')}}/5</strong>
+      ({{reviewSummary.count}} avis)
+    </p>
+
+    <ol class="reviews-list">
+
+      {% for review in reviews %}
+
+        <li class="review-card">
+
+          <header>
+            <p class="review-card__author">{{review.first_name}}</p>
+            <time datetime="{{review.created_at|date('Y-m-d')}}">
+              {{review.created_at|date('d/m/Y')}}
+            </time>
+          </header>
+
+          <p>{{review.comment}}</p>
+
+          <p class="review-card__rating">Note : {{review.rating}}/5</p>
+
+        </li>
+
+      {% endfor %}
+
+    </ol>
+
+  {% else %}
+
+    <p>Aucun avis pour le moment.</p>
+
+  {% endif %}
+
+  {% if canReview %}
+
+    <a class="button-blue review-button"
+       href="{{base}}/reviews/create?shop_id={{shop.id}}">
+      Donner mon avis
+    </a>
+
+  {% endif %}
+
+</section>
 
 {% if not guest
     and session.user_privilege == 'proprietaire'
