@@ -2,7 +2,7 @@ class RequestError extends Error {}
 
 function main() {
   const addReviewLink = document.querySelector(
-    'a[href$="/reviews/create"]'
+       'a[href*="/reviews/create"]'
   );
 
   if (addReviewLink === null) {
