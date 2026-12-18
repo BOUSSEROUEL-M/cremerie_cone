@@ -48,7 +48,7 @@ class LiveSearch extends HTMLElement {
       }
 
       const data = await response.json();
-      this.displayShops(data.shops);
+      this.displayShops(data.shops, data.can_favorite);
 
       if (addToHistory) {
         history.pushState(null, "", `${this.base}/?${params}`);
@@ -74,9 +74,10 @@ class LiveSearch extends HTMLElement {
   /**
    * Affiche les crèmeries reçues de l'API.
    * @param {Array<Object>} shops
+   * @param {boolean} canFavorite Afficher le bouton favori.
    * @returns {void}
    */
-  displayShops(shops) {
+  displayShops(shops, canFavorite) {
     const section = this.querySelector(".main-grid__shops");
     const count = document.createElement("p");
     count.className = "shop-count";
@@ -93,7 +94,7 @@ class LiveSearch extends HTMLElement {
     list.className = "card-grid";
 
     shops.forEach((shop) => {
-      list.append(this.createCard(shop));
+      list.append(this.createCard(shop, canFavorite));
     });
 
     section.replaceChildren(count, list);
@@ -113,9 +114,10 @@ class LiveSearch extends HTMLElement {
   /**
    * Crée la carte d'une crèmerie, comme dans home.php.
    * @param {Object} shop
+   * @param {boolean} canFavorite Afficher le bouton favori.
    * @returns {HTMLLIElement}
    */
-  createCard(shop) {
+  createCard(shop, canFavorite) {
     const item = document.createElement("li");
     item.className = "card-grid__item";
 
@@ -150,6 +152,12 @@ class LiveSearch extends HTMLElement {
     titleLink.textContent = shop.name;
     title.append(titleLink);
 
+    const elements = [title];
+
+    if (canFavorite) {
+      elements.push(this.createFavoriteToggle(shop));
+    }
+
     const address = document.createElement("p");
     address.className = "card__address";
     address.append(
@@ -162,10 +170,48 @@ class LiveSearch extends HTMLElement {
     description.className = "card__description";
     description.textContent = shop.description;
 
-    card.append(title, address, description);
+    card.append(...elements, address, description);
     item.append(card);
 
     return item;
+  }
+
+  /**
+   * Crée le bouton favori, comme dans home.php.
+   * @param {Object} shop
+   * @returns {HTMLElement}
+   */
+  createFavoriteToggle(shop) {
+    const label = shop.is_favorite ? "Retirer des favoris" : "Ajouter aux favoris";
+    const icon = shop.is_favorite ? "heart-filled" : "heart-outline";
+
+    const toggle = document.createElement("favorite-toggle");
+    toggle.className = "card__favorite";
+
+    const form = document.createElement("form");
+    form.method = "post";
+    form.action = `${this.base}/favorites${shop.is_favorite ? "/delete" : ""}`;
+
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "shop_id";
+    input.value = shop.id;
+
+    const button = document.createElement("button");
+    button.className = "favorite-button";
+    button.type = "submit";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+
+    const image = document.createElement("img");
+    image.src = `${this.asset}/images/icons/${icon}.svg`;
+    image.alt = "";
+
+    button.append(image);
+    form.append(input, button);
+    toggle.append(form);
+
+    return toggle;
   }
 }
 
