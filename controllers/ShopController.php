@@ -10,6 +10,7 @@ use App\Providers\Auth;
 use App\Models\User;
 use App\Models\Product;
 use App\Models\Favorite;
+use App\Models\Review;
 
 class ShopController{
 
@@ -337,6 +338,25 @@ class ShopController{
       $isFavorite = $favorite->isFavorite($_SESSION['user_id'], $currentShop['id']);
     }
 
+    // Récupération des avis et de la note moyenne
+
+    $review = new Review;
+
+    $reviews = $review->selectByShop($currentShop['id']);
+    $reviewAverage = $review->selectAverage($currentShop['id']);
+
+    $hasReviewed = false;
+
+    if(isset($_SESSION['user_id'])){
+        $hasReviewed = $review->hasReviewed(
+            $_SESSION['user_id'],
+            $currentShop['id']
+        );
+    }
+
+    $reviewError = $_SESSION['review_error'] ?? '';
+    unset($_SESSION['review_error']);
+
     return View::render('shop/show', [
       'shop' => $currentShop,
       'city' => $currentCity,
@@ -344,7 +364,11 @@ class ShopController{
       'images' => $images,
       'products' => $products,
       'error' => $error,
-      'isFavorite' => $isFavorite
+      'isFavorite' => $isFavorite,
+      'reviews' => $reviews,
+      'reviewAverage' => $reviewAverage,
+      'hasReviewed' => $hasReviewed,
+      'reviewError' => $reviewError
     ]);
   }
 

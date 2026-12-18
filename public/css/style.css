@@ -530,6 +530,44 @@ footer {
 	width: 90%;
 }
 
+.password-field {
+	position: relative;
+}
+
+.password-field input {
+	padding-right: 100px;
+}
+
+.password-toggle {
+	position: absolute;
+	right: 8px;
+	top: 50%;
+	transform: translateY(-50%);
+	background-color: var(--bg);
+}
+
+.password-feedback {
+	font-size: 14px;
+	color: var(--button-bg);
+}
+
+.password-feedback:empty {
+	display: none;
+}
+
+.password-feedback p {
+	margin: 4px 0;
+}
+
+.password-valid {
+	color: var(--text);
+	font-weight: 700;
+}
+
+.shop-form--login {
+	max-width: 460px;
+}
+
 .shop-form__field {
 	display: flex;
 	flex-direction: column;
@@ -592,6 +630,15 @@ footer {
 	gap: 16px;
 }
 
+.shop-form--login a {
+	color: var(--text);
+	font-weight: 700;
+}
+
+.shop-form--login a:hover {
+	color: var(--button-bg);
+}
+
 /* Modification de crèmerie */
 
 .edit-shop__delete {
@@ -638,6 +685,22 @@ footer {
 
 .shop-photos li {
 	min-width: 0;
+}
+
+.shop-form__image[hidden] {
+	display: none;
+}
+
+.shop-form__image .button-cancel {
+	align-self: flex-end;
+}
+
+.shop-form__preview {
+	max-width: 100%;
+	max-height: 180px;
+	object-fit: contain;
+	align-self: flex-start;
+	border-radius: 8px;
 }
 
 .shop-photos li:nth-child(3),
@@ -749,11 +812,36 @@ article.shops-page,
 }
 
 .review-card header {
-	margin-bottom: 8px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 16px;
 }
 
 .review-card header p {
-	margin: 0 0 8px;
+	margin: 0;
+}
+
+.review-card__identity {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.review-card__body {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.review-card__comment {
+	margin: 0;
+	flex: 1 1 200px;
+	overflow-wrap: anywhere;
 }
 
 .review-card time {
@@ -809,6 +897,24 @@ article.shops-page,
 
 .review-form .shop-form__submit {
 	margin-top: 0;
+}
+
+.review-star {
+	display: inline-block;
+	width: 20px;
+	height: 20px;
+	background-color: var(--card-rating);
+	mask: url("../images/icons/star-outline.svg") center / contain no-repeat;
+}
+
+.review-star--filled {
+	mask-image: url("../images/icons/star-filled.svg");
+}
+
+.review-delete-form {
+	display: flex;
+	justify-content: flex-end;
+	margin-left: auto;
 }
 
 /*Details du compte*/
@@ -1224,6 +1330,53 @@ live-search {
 .cart-message.visible {
 	opacity: 1;
 }
+
+/* Détails de la commande */
+
+.order-items {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 24px;
+	background-color: rgba(255, 255, 255, 0.2);
+}
+
+.order-items th,
+.order-items td {
+	padding: 12px 8px;
+	text-align: right;
+}
+
+.order-items thead {
+	background-color: var(--text);
+	color: var(--bg);
+	font-family: var(--font-heading);
+}
+
+.order-items th:first-child,
+.order-items td:first-child {
+	text-align: left;
+}
+
+.order-items th:nth-child(2),
+.order-items td:nth-child(2) {
+	text-align: center;
+}
+
+.order-items tbody td {
+	border-bottom: 1px solid var(--text);
+}
+
+.order-items tfoot {
+	font-family: var(--font-heading);
+	font-weight: 700;
+}
+
+.order-items tfoot td {
+	font-size: 20px;
+	color: var(--button-bg);
+}
+
+/* ----------------------- */
 
 /* Tablet and mobile */
 @media (max-width: 768px) {

@@ -48,6 +48,15 @@
 
             </dl>
 
+            <div class="account__actions">
+
+                <a class="button-blue"
+                href="{{base}}/account/orders/show?id={{order.id}}">
+                    Voir les détails
+                </a>
+
+            </div>
+
         </section>
 
     {% endfor %}

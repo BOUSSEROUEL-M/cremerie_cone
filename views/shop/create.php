@@ -1,6 +1,7 @@
 {{ include('layouts/header.php', {'title': 'Ajouter une crèmerie'}) }}
 
 <script src="{{asset}}/js/validate-image.js" defer></script>
+<script type="module" src="{{asset}}/js/images.js"></script>
 
 <h1>Ajouter une crèmerie</h1>
 
@@ -121,13 +122,13 @@
 
   </fieldset>
 
-  <fieldset class="shop-form__group">
+  <fieldset class="shop-form__group shop-form__images">
 
     <legend>Images</legend>
 
     {% for i in 1..3 %}
 
-      <div class="shop-form__field">
+      <div class="shop-form__field shop-form__image">
 
         <label for="image{{i}}">
             Image {{i}}
