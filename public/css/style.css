@@ -812,11 +812,36 @@ article.shops-page,
 }
 
 .review-card header {
-	margin-bottom: 8px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 16px;
 }
 
 .review-card header p {
-	margin: 0 0 8px;
+	margin: 0;
+}
+
+.review-card__identity {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.review-card__body {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.review-card__comment {
+	margin: 0;
+	flex: 1 1 200px;
+	overflow-wrap: anywhere;
 }
 
 .review-card time {
@@ -872,6 +897,24 @@ article.shops-page,
 
 .review-form .shop-form__submit {
 	margin-top: 0;
+}
+
+.review-star {
+	display: inline-block;
+	width: 20px;
+	height: 20px;
+	background-color: var(--card-rating);
+	mask: url("../images/icons/star-outline.svg") center / contain no-repeat;
+}
+
+.review-star--filled {
+	mask-image: url("../images/icons/star-filled.svg");
+}
+
+.review-delete-form {
+	display: flex;
+	justify-content: flex-end;
+	margin-left: auto;
 }
 
 /*Details du compte*/

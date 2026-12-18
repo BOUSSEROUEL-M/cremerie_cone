@@ -53,4 +53,7 @@ Route::post('/cart/update', 'CartController@update');
 Route::post('/cart/delete', 'CartController@delete');
 Route::post('/cart/confirm', 'CartController@confirm');
 
+Route::post('/reviews', 'ReviewController@store');
+Route::post('/reviews/delete', 'ReviewController@delete');
+
 Route::dispatch();
