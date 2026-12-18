@@ -1,58 +1,98 @@
 <?php
+
 namespace App\Models;
 
 use App\Models\CRUD;
 
 class Review extends CRUD{
 
-    protected $table = 'reviews';
-    protected $primaryKey = 'shop_id';
+  protected $table = 'reviews';
+  protected $primaryKey = 'user_id';
 
-    // Enregistre l'avis d'un utilisateur sur une crèmerie
-    public function add($userId, $shopId, $rating, $comment):bool{
-        $sql = "INSERT INTO reviews (user_id, shop_id, rating, comment)
-                VALUES (:user_id, :shop_id, :rating, :comment)";
-        $stmt = $this->prepare($sql);
-        $stmt->bindValue(':user_id', $userId);
-        $stmt->bindValue(':shop_id', $shopId);
-        $stmt->bindValue(':rating', $rating);
-        $stmt->bindValue(':comment', $comment);
-        return $stmt->execute();
-    }
+  /**
+   * Récupère les avis d'une crèmerie et leurs auteurs.
+   */
+  public function selectByShop($shopId){
 
-    // Vérifie si l'utilisateur a déjà donné son avis sur la crèmerie
-    public function hasReviewed($userId, $shopId):bool{
-        $sql = "SELECT 1 FROM reviews
-                WHERE user_id = :user_id AND shop_id = :shop_id";
-        $stmt = $this->prepare($sql);
-        $stmt->bindValue(':user_id', $userId);
-        $stmt->bindValue(':shop_id', $shopId);
-        $stmt->execute();
-        return $stmt->fetch() !== false;
-    }
+    $sql = "SELECT reviews.*, users.first_name, users.last_name
+            FROM reviews
+            JOIN users ON reviews.user_id = users.id
+            WHERE reviews.shop_id = :shop_id
+            ORDER BY reviews.created_at DESC";
 
-    // Avis d'une crèmerie, du plus récent au plus ancien, avec le prénom de l'auteur
-    public function selectByShop($shopId):array{
-        $sql = "SELECT reviews.rating, reviews.comment, reviews.created_at,
-                       users.first_name
-                FROM reviews
-                INNER JOIN users ON reviews.user_id = users.id
-                WHERE reviews.shop_id = :shop_id
-                ORDER BY reviews.created_at DESC";
-        $stmt = $this->prepare($sql);
-        $stmt->bindValue(':shop_id', $shopId);
-        $stmt->execute();
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
-    }
+    $stmt = $this->prepare($sql);
+    $stmt->bindValue(':shop_id', $shopId);
+    $stmt->execute();
 
-    // Nombre d'avis et note moyenne d'une crèmerie
-    public function summary($shopId):array{
-        $sql = "SELECT COUNT(*) AS count, AVG(rating) AS average
-                FROM reviews
-                WHERE shop_id = :shop_id";
-        $stmt = $this->prepare($sql);
-        $stmt->bindValue(':shop_id', $shopId);
-        $stmt->execute();
-        return $stmt->fetch(\PDO::FETCH_ASSOC);
-    }
+    return $stmt->fetchAll();
+  }
+
+  /**
+   * Calcule la note moyenne d'une crèmerie.
+   */
+  public function selectAverage($shopId){
+
+    $sql = "SELECT AVG(rating)
+            FROM reviews
+            WHERE shop_id = :shop_id";
+
+    $stmt = $this->prepare($sql);
+    $stmt->bindValue(':shop_id', $shopId);
+    $stmt->execute();
+
+    return (float) $stmt->fetchColumn();
+  }
+
+  /**
+   * Vérifie si l'utilisateur a déjà publié un avis.
+   */
+  public function hasReviewed($userId, $shopId){
+
+    $sql = "SELECT 1 FROM reviews
+            WHERE user_id = :user_id
+            AND shop_id = :shop_id";
+
+    $stmt = $this->prepare($sql);
+    $stmt->bindValue(':user_id', $userId);
+    $stmt->bindValue(':shop_id', $shopId);
+    $stmt->execute();
+
+    return $stmt->fetch() !== false;
+  }
+
+  /**
+   * Enregistre un nouvel avis.
+   */
+  public function add($userId, $shopId, $rating, $comment){
+
+    $sql = "INSERT INTO reviews
+            (user_id, shop_id, rating, comment)
+            VALUES
+            (:user_id, :shop_id, :rating, :comment)";
+
+    $stmt = $this->prepare($sql);
+
+    $stmt->bindValue(':user_id', $userId);
+    $stmt->bindValue(':shop_id', $shopId);
+    $stmt->bindValue(':rating', $rating);
+    $stmt->bindValue(':comment', $comment);
+
+    return $stmt->execute();
+  }
+
+  /**
+   * Supprime l'avis d'un utilisateur pour une crèmerie.
+   */
+  public function remove($userId, $shopId){
+
+    $sql = "DELETE FROM reviews
+            WHERE user_id = :user_id
+            AND shop_id = :shop_id";
+
+    $stmt = $this->prepare($sql);
+    $stmt->bindValue(':user_id', $userId);
+    $stmt->bindValue(':shop_id', $shopId);
+
+    return $stmt->execute();
+  }
 }

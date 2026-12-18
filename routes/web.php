@@ -11,8 +11,11 @@ Route::get('/login', 'AuthController@create');
 Route::post('/login', 'AuthController@store');
 Route::post('/logout', 'AuthController@delete');
 
+Route::post('/api/account/password/validate', 'UserController@validatePassword');
+
 Route::get('/account', 'UserController@show');
 Route::get('/account/orders', 'OrderController@index');
+Route::get('/account/orders/show', 'OrderController@show');
 Route::get('/account/edit', 'UserController@edit');
 Route::post('/account/edit', 'UserController@update');
 
@@ -53,5 +56,8 @@ Route::post('/cart/add', 'CartController@add');
 Route::post('/cart/update', 'CartController@update');
 Route::post('/cart/delete', 'CartController@delete');
 Route::post('/cart/confirm', 'CartController@confirm');
+
+Route::post('/reviews', 'ReviewController@store');
+Route::post('/reviews/delete', 'ReviewController@delete');
 
 Route::dispatch();

@@ -1,103 +1,121 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Models\Review;
 use App\Models\Shop;
-use App\Providers\View;
 use App\Providers\Auth;
+use App\Providers\View;
 
 class ReviewController{
 
-    const MIN_RATING = 1;
-    const MAX_RATING = 5;
-    const MAX_COMMENT_LENGTH = 1000;
+  /**
+   * Valide et enregistre l'avis de l'utilisateur connecté.
+   */
+  public function store(array $data){
 
-    // GET /reviews/create?shop_id=3  →  formulaire d'avis
-    public function create($data = []){
+    Auth::session();
 
-        Auth::session();
+    if($_SESSION['user_privilege'] != 'client' &&
+        $_SESSION['user_privilege'] != 'proprietaire'){
 
-        $shop = $this->reviewableShop($data);
-
-        if(!$shop){
-            return View::redirect('');
-        }
-
-        return View::render('review/create', [
-            'shop'   => $shop,
-            'review' => ['rating' => '', 'comment' => ''],
-            'errors' => []
-        ]);
+        return View::redirect('');
     }
 
-    // POST /reviews  →  enregistre l'avis, puis retour à la crèmerie
-    public function store(array $data){
+    if(!isset($data['shop_id']) ||
+        !is_string($data['shop_id']) ||
+        !ctype_digit($data['shop_id'])){
 
-        Auth::session();
-
-        $shop = $this->reviewableShop($data);
-
-        if(!$shop){
-            return View::redirect('');
-        }
-
-        $rating = is_string($data['rating'] ?? null) ? trim($data['rating']) : '';
-        $comment = is_string($data['comment'] ?? null) ? trim($data['comment']) : '';
-        $errors = [];
-
-        if(!ctype_digit($rating)
-            || (int)$rating < self::MIN_RATING
-            || (int)$rating > self::MAX_RATING){
-            $errors['rating'] = 'Choisissez une note de 1 à 5.';
-        }
-
-        if($comment === ''){
-            $errors['comment'] = 'Le commentaire est obligatoire.';
-        }elseif(mb_strlen($comment) > self::MAX_COMMENT_LENGTH){
-            $errors['comment'] = 'Le commentaire ne doit pas dépasser 1000 caractères.';
-        }
-
-        if($errors){
-            http_response_code(422);
-
-            return View::render('review/create', [
-                'shop'   => $shop,
-                'review' => ['rating' => $rating, 'comment' => $comment],
-                'errors' => $errors
-            ]);
-        }
-
-        $review = new Review;
-        $review->add($_SESSION['user_id'], $shop['id'], (int)$rating, $comment);
-
-        return View::redirect('shops/show?id='.$shop['id'].'#reviews');
+        return View::redirect('');
     }
 
-    // La crèmerie existe, est active, n'appartient pas à l'utilisateur,
-    // et l'utilisateur n'a pas encore donné son avis
-    private function reviewableShop(array $data){
+    $shopId = $data['shop_id'];
+    $userId = $_SESSION['user_id'];
 
-        if(!isset($data['shop_id']) || !ctype_digit((string)$data['shop_id'])){
-            return false;
-        }
+    $shop = new Shop;
+    $currentShop = $shop->selectId($shopId);
 
-        $shop = new Shop;
-        $currentShop = $shop->selectId($data['shop_id']);
-
-        if(!$currentShop || $currentShop['is_active'] == 0){
-            return false;
-        }
-
-        if($currentShop['owner_id'] == $_SESSION['user_id']){
-            return false;
-        }
-
-        $review = new Review;
-
-        if($review->hasReviewed($_SESSION['user_id'], $currentShop['id'])){
-            return false;
-        }
-
-        return $currentShop;
+    if(!$currentShop || $currentShop['is_active'] == 0){
+        return View::redirect('');
     }
+
+    $rating = $data['rating'] ?? '';
+    $comment = $data['comment'] ?? '';
+
+    $review = new Review;
+    $error = '';
+
+    if($currentShop['owner_id'] == $userId){
+
+      $error = "Vous ne pouvez pas évaluer votre propre crèmerie.";
+
+    }elseif($review->hasReviewed($userId, $shopId)){
+
+      $error = "Vous avez déjà publié un avis.";
+
+    }elseif(!is_string($rating) ||
+            !ctype_digit($rating) ||
+            $rating < 1 || $rating > 5){
+
+      $error = "La note doit être comprise entre 1 et 5.";
+
+    }elseif(!is_string($comment) ||
+            trim($comment) == '' ||
+            mb_strlen($comment) > 500){
+
+      $error = "Le commentaire doit contenir entre 1 et 500 caractères.";
+
+    }else{
+
+      try{
+
+        if(!$review->add($userId, $shopId, $rating, trim($comment))){
+          $error = "Impossible de publier votre avis.";
+        }
+
+      }catch(\PDOException $e){
+
+        $error = "Impossible de publier votre avis.";
+      }
+    }
+
+    if($error){
+        $_SESSION['review_error'] = $error;
+    }
+
+    return View::redirect('shops/show?id='.$shopId);
+  }
+
+  /**
+   * Supprime l'avis de l'utilisateur connecté.
+   */
+  public function delete(array $data){
+
+    Auth::session();
+
+    if(!isset($data['shop_id']) ||
+      !is_string($data['shop_id']) ||
+      !ctype_digit($data['shop_id'])){
+
+        return View::redirect('');
+    }
+
+    $shopId = $data['shop_id'];
+    $userId = $_SESSION['user_id'];
+
+    $review = new Review;
+
+    try{
+
+      if(!$review->remove($userId, $shopId)){
+          $_SESSION['review_error'] = "Impossible de supprimer votre avis.";
+      }
+
+    }catch(\PDOException $e){
+
+      $_SESSION['review_error'] = "Impossible de supprimer votre avis.";
+    }
+
+    return View::redirect('shops/show?id='.$shopId);
+  }
 }

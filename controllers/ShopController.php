@@ -338,14 +338,24 @@ class ShopController{
       $isFavorite = $favorite->isFavorite($_SESSION['user_id'], $currentShop['id']);
     }
 
-    // Les avis, la note moyenne, et si l'utilisateur peut donner son avis
-    $review = new Review;
-    $reviews = $review->selectByShop($currentShop['id']);
-    $reviewSummary = $review->summary($currentShop['id']);
+    // Récupération des avis et de la note moyenne
 
-    $canReview = isset($_SESSION['user_id'])
-      && $_SESSION['user_id'] != $currentShop['owner_id']
-      && !$review->hasReviewed($_SESSION['user_id'], $currentShop['id']);
+    $review = new Review;
+
+    $reviews = $review->selectByShop($currentShop['id']);
+    $reviewAverage = $review->selectAverage($currentShop['id']);
+
+    $hasReviewed = false;
+
+    if(isset($_SESSION['user_id'])){
+        $hasReviewed = $review->hasReviewed(
+            $_SESSION['user_id'],
+            $currentShop['id']
+        );
+    }
+
+    $reviewError = $_SESSION['review_error'] ?? '';
+    unset($_SESSION['review_error']);
 
     return View::render('shop/show', [
       'shop' => $currentShop,
@@ -356,8 +366,9 @@ class ShopController{
       'error' => $error,
       'isFavorite' => $isFavorite,
       'reviews' => $reviews,
-      'reviewSummary' => $reviewSummary,
-      'canReview' => $canReview
+      'reviewAverage' => $reviewAverage,
+      'hasReviewed' => $hasReviewed,
+      'reviewError' => $reviewError
     ]);
   }
 

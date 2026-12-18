@@ -30,7 +30,7 @@ class Order extends CRUD{
 
         $orderId = $this->insert([
             'user_id' => $userId,
-            'order_number' => 'CONE-' . bin2hex(random_bytes(8)),
+            'order_number' => 'CONE-' . bin2hex(random_bytes(5)),
             'status' => 'payee'
         ]);
 
@@ -108,6 +108,29 @@ class Order extends CRUD{
 
     $stmt = $this->prepare($sql);
     $stmt->bindValue(':user_id', $userId);
+    $stmt->execute();
+
+    return $stmt->fetchAll();
+  }
+
+    /**
+   * Récupère les produits et les prix enregistrés
+   * lors d'une commande.
+   */
+  public function selectItems($orderId){
+
+    $sql = "SELECT products.name AS product_name,
+                  shops.name AS shop_name,
+                  order_items.quantity,
+                  order_items.unit_price,
+                  order_items.quantity * order_items.unit_price AS subtotal
+            FROM order_items
+            JOIN products ON order_items.product_id = products.id
+            JOIN shops ON products.shop_id = shops.id
+            WHERE order_items.order_id = :order_id";
+
+    $stmt = $this->prepare($sql);
+    $stmt->bindValue(':order_id', $orderId);
     $stmt->execute();
 
     return $stmt->fetchAll();

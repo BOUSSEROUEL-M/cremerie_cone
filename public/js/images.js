@@ -1,148 +1,158 @@
-/**
- * Retourne les images de div dans un fieldset
- * @param {HTMLFieldSetElement} fieldset
- * @returns {NodeList}
- */
+function main() {
+    const fieldset = document.querySelector(".shop-form__images");
 
-function getImages(fieldset) {
-    return fieldset.querySelectorAll(".shop-form__image");
-}
-
-/**
- * Masque les images de div dans un fieldset
- * @param {HTMLFieldSetElement} div
- * @returns {void}
- */
-
-function masqueImages(div) {
-    for (const input of div.querySelectorAll("input")) {
-        input.value = "";
-    }
-    div.hidden = true;
-}
-
-/**
- * Affiche une image de div dans le fieldset
- * @param {HTMLElement} div
- * @returns {void}
- */
-
-function afficherImage(div) {
-    div.hidden = false;
-}
-
-/**
- * Compte les images de div dans le fieldset
- * @param {NodeList} divs
- * @returns {number}
- */
-
-function compterImges(divs) {
-    return [...divs].filter((div) => !div.hidden).length;
-}
-
-/**
- * Met a jour le bouton ajout et retrait d'images selon les divs visibles
- * @param {HTMLElement} btnAjout
- * @param {HTMLElement} btnRetrait
- * @param {NodeList} divs
- * @returns {void}
- */
-
-function majBoutons(btnAjout, btnRetrait, divs) {
-    const visible = compterImges(divs);
-    btnAjout.disabled = visible >= 3;
-    btnRetrait.disabled = visible <= 1;
-}
-
-/**
- * Initialise l'image dans le fieldset
- * @param {HTLMFieldSetElement} fieldset
- * @returns {void}
- */
-
-function initImagesfieldset (fieldset) {
-    const divs = getImages(fieldset);
-
-    for (let i = 1; i < divs.length; i++) {
-        const url = divs[i].querySelector("input");
-
-        if (url && url.value.trim() === "") {
-            masqueImages(divs[i]);
-        }
+    if (!fieldset) {
+        return;
     }
 
-    const btnAjout = document.createElement("button");
-    btnAjout.textContent = "Ajouter une image";
-    btnAjout.type = "button";
+    const champs = getImages(fieldset);
 
-    const btnRetrait = document.createElement("button");
-    btnRetrait.textContent = "Retirer une image";
-    btnRetrait.type = "button";
+    const boutonAjout = creerBouton("Ajouter une image", "button-blue");
 
-    fieldset.after(btnAjout, btnRetrait);
-    majBoutons(btnAjout, btnRetrait, divs);
+    champs[champs.length - 1].after(boutonAjout);
 
-    btnAjout.addEventListener("click", () => {
-        const next = [...divs].find((dive) => dive.hidden);
-        if (next) {
-            afficherImage(next);
-            majBoutons(btnAjout, btnRetrait, divs);
-        }
-    });
+    champs.forEach((champ, index) => {
 
-    btnRetrait.addEventListener("click", () => {
-        const visibles = [...divs].filter((div) => !div.hidden);
-        const last = visibles.at(-1);
-        if (last) {
-            masqueImages(last);
-            majBoutons(btnAjout, btnRetrait, divs);
-        }
-    });
-}
-
-const fieldset = [...document.querySelectorAll("fieldset")]
-    .find((fieldset) => fieldset.querySelector(".shop-form__image"));
-
-if (fieldset) {
-    initImagesfieldset(fieldset);
-}
-
-// Aperçu d'image (Mohamed Billel Bousserouel)
-
-/**
- * Cette fonction ajoute un aperçu d'image sous le champ URL.
- * L'aperçu s'affiche seulement si image.decode() réussit.
- * @param {HTMLInputElement} urlInput
- * @returns {void}
- */
-function addImagePreview(urlInput) {
-    const preview = document.createElement("img");
-    preview.alt = "Aperçu de l'image";
-    preview.classList.add("shop-form__preview");
-    preview.hidden = true;
-    urlInput.after(preview);
-
-    urlInput.addEventListener("input", async () => {
-        const url = urlInput.value;
-        if (!url) {
-            preview.hidden = true;
+        if (index === 0 || champ.querySelector("img")) {
             return;
         }
-        const image = new Image();
-        image.src = url;
-        try {
-            await image.decode();
-            preview.src = url;
-            preview.hidden = false;
-        } catch {
-            preview.hidden = true;
+
+        masquerImage(champ);
+
+        const boutonRetrait = creerBouton(
+            "Retirer cette image",
+            "button-cancel"
+        );
+
+        champ.append(boutonRetrait);
+
+        boutonRetrait.addEventListener("click", () => {
+            masquerImage(champ);
+            majBoutonAjout(champs, boutonAjout);
+        });
+    });
+
+    champs.forEach(initialiserApercu);
+
+    boutonAjout.addEventListener("click", () => {
+        afficherImage(champs);
+        majBoutonAjout(champs, boutonAjout);
+    });
+
+    majBoutonAjout(champs, boutonAjout);
+}
+
+/**
+ * Récupère les champs d'images.
+ * @param {HTMLFieldSetElement} fieldset
+ * @returns {HTMLElement[]}
+ */
+function getImages(fieldset) {
+    return Array.from(fieldset.querySelectorAll(".shop-form__image"));
+}
+
+/**
+ * Crée un bouton.
+ * @param {string} texte
+ * @param {string} classe
+ * @returns {HTMLButtonElement}
+ */
+function creerBouton(texte, classe) {
+    const bouton = document.createElement("button");
+
+    bouton.type = "button";
+    bouton.textContent = texte;
+    bouton.className = classe;
+
+    return bouton;
+}
+
+/**
+ * Vide et masque un champ d'image.
+ * @param {HTMLElement} champ
+ */
+function masquerImage(champ) {
+    const input = champ.querySelector('input[type="file"]');
+
+    input.value = "";
+    input.dispatchEvent(new Event("change"));
+
+    champ.hidden = true;
+}
+
+/**
+ * Affiche le prochain champ disponible.
+ * @param {HTMLElement[]} champs
+ */
+function afficherImage(champs) {
+    const champ = champs.find(champ => champ.hidden);
+
+    if (champ) {
+        champ.hidden = false;
+    }
+}
+
+/**
+ * Masque le bouton d'ajout lorsque les trois champs sont visibles.
+ * @param {HTMLElement[]} champs
+ * @param {HTMLButtonElement} bouton
+ */
+function majBoutonAjout(champs, bouton) {
+    bouton.hidden = !champs.some(champ => champ.hidden);
+}
+
+/**
+ * Actualise l'aperçu du fichier sélectionné.
+ * @param {HTMLInputElement} input
+ * @param {HTMLImageElement} apercu
+ */
+function actualiserApercu(input, apercu) {
+    if (apercu.hasAttribute("src")) {
+        URL.revokeObjectURL(apercu.src);
+        apercu.removeAttribute("src");
+    }
+
+    apercu.hidden = true;
+
+    const fichier = input.files[0];
+
+    if (!fichier || fichier.size > 2 * 1024 * 1024) {
+        return;
+    }
+
+    apercu.src = URL.createObjectURL(fichier);
+}
+
+/**
+ * Initialise l'aperçu d'un champ d'image.
+ * @param {HTMLElement} champ
+ */
+function initialiserApercu(champ) {
+    const input = champ.querySelector('input[type="file"]');
+    const apercu = document.createElement("img");
+
+    apercu.className = "shop-form__preview";
+    apercu.alt = "Aperçu de l'image sélectionnée";
+    apercu.hidden = true;
+
+    input.after(apercu);
+
+    input.addEventListener("change", () => {
+        actualiserApercu(input, apercu);
+    });
+
+    apercu.addEventListener("load", () => {
+        apercu.hidden = false;
+    });
+
+    apercu.addEventListener("error", () => {
+        apercu.hidden = true;
+
+        if (input.files.length > 0) {
+            input.setCustomValidity("Impossible de charger cette image.");
+            input.reportValidity();
         }
     });
 }
 
-for (const input of document.querySelectorAll("#image1_url, #image2_url, #image3_url")) {
-    addImagePreview(input);
-}
-
-// ****************FIN BOUSSEROUEL MOHAMED BILLEL *********************************
+main();

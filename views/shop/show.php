@@ -210,41 +210,90 @@
 
 </article>
 
-
-<section class="shops-page" id="reviews">
+<section id="reviews" class="shops-page shops-page__content">
 
   <h2>Avis des clients</h2>
 
-  {% if reviewSummary.count > 0 %}
+  {% if reviews %}
 
     <p class="reviews-average">
-      Note moyenne :
-      <strong>{{reviewSummary.average|number_format(1, ',')}}/5</strong>
-      ({{reviewSummary.count}} avis)
+        Note moyenne :
+        <strong>
+            {{reviewAverage|number_format(1, '.', ' ')}} / 5
+        </strong>
+        ({{reviews|length}} avis)
     </p>
 
-    <ol class="reviews-list">
+    <ul class="reviews-list">
 
       {% for review in reviews %}
 
-        <li class="review-card">
+      <li class="review-card">
 
-          <header>
-            <p class="review-card__author">{{review.first_name}}</p>
-            <time datetime="{{review.created_at|date('Y-m-d')}}">
+        <header>
+
+          <div class="review-card__identity">
+
+            <p class="review-card__author">
+                {{review.first_name}} {{review.last_name|first}}.
+            </p>
+
+            <p class="review-card__rating">
+
+              <span role="img" aria-label="{{review.rating}} sur 5">
+
+                {% for i in 1..5 %}
+
+                  <span class="review-star
+                      {% if i <= review.rating %}
+                          review-star--filled
+                      {% endif %}"
+                      aria-hidden="true">
+                  </span>
+
+                {% endfor %}
+
+              </span>
+
+            </p>
+
+          </div>
+
+          <time datetime="{{review.created_at|date('Y-m-d')}}">
               {{review.created_at|date('d/m/Y')}}
-            </time>
-          </header>
+          </time>
 
-          <p>{{review.comment}}</p>
+        </header>
 
-          <p class="review-card__rating">Note : {{review.rating}}/5</p>
+        <div class="review-card__body">
 
-        </li>
+          <p class="review-card__comment">{{review.comment}}</p>
+
+          {% if not guest and session.user_id == review.user_id %}
+
+            <form class="review-delete-form"
+                  method="post"
+                  action="{{base}}/reviews/delete">
+
+              <input type="hidden"
+                    name="shop_id"
+                    value="{{shop.id}}">
+
+              <button class="shop-products__delete" type="submit">
+                  Effacer mon avis
+              </button>
+
+            </form>
+
+          {% endif %}
+
+        </div>
+
+      </li>
 
       {% endfor %}
 
-    </ol>
+    </ul>
 
   {% else %}
 
@@ -252,12 +301,70 @@
 
   {% endif %}
 
-  {% if canReview %}
+  {% if reviewError %}
+    <p class="shop-form__error">{{reviewError}}</p>
+  {% endif %}
 
-    <a class="button-blue review-button"
-       href="{{base}}/reviews/create?shop_id={{shop.id}}">
-      Donner mon avis
-    </a>
+  {% if not guest
+      and (session.user_privilege == 'client'
+      or session.user_privilege == 'proprietaire')
+      and session.user_id != shop.owner_id %}
+
+    {% if not hasReviewed %}
+
+      <form class="review-form"
+            method="post"
+            action="{{base}}/reviews">
+
+        <h3>Laisser un avis</h3>
+
+        <input type="hidden"
+              name="shop_id"
+              value="{{shop.id}}">
+
+        <div class="shop-form__field">
+
+            <label for="rating">Note</label>
+
+            <select class="shop-form__input"
+                    id="rating"
+                    name="rating"
+                    required>
+
+                <option value="">Choisir une note</option>
+
+                {% for i in 1..5 %}
+                    <option value="{{i}}">{{i}} / 5</option>
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="shop-form__field">
+
+          <label for="comment">Commentaire</label>
+
+          <textarea class="shop-form__input"
+                    id="comment"
+                    name="comment"
+                    rows="4"
+                    maxlength="500"
+                    required></textarea>
+
+        </div>
+
+        <button class="button-red" type="submit">
+          Publier mon avis
+        </button>
+
+      </form>
+
+    {% else %}
+
+      <p>Vous avez déjà publié un avis pour cette crèmerie.</p>
+
+    {% endif %}
 
   {% endif %}
 
