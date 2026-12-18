@@ -17,10 +17,10 @@ class HomeController{
         $shops = $shop->search($filters);
 
         $province = new Province;
-        $provinces = $province->select('name');
+        $provinces = $province->selectWithShops();
 
         $city = new City;
-        $cities = $city->select('name');
+        $cities = $city->selectWithShops();
 
         $favoriteIds = $this->favoriteIds();
 
