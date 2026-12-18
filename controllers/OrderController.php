@@ -32,7 +32,7 @@ class OrderController{
    * Affiche les détails d'une commande appartenant
    * à l'utilisateur connecté.
    */
-  public function show($data){
+  public function show($data = []){
 
     Auth::session();
 
